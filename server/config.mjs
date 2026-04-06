@@ -49,6 +49,6 @@ function getPostgresConfig() {
 }
 
 export const appConfig = {
-  apiPort: Number(normalizeEnvValue(process.env.API_PORT) || 8787),
+  apiPort: Number(normalizeEnvValue(process.env.PORT) || normalizeEnvValue(process.env.API_PORT) || 8787),
   postgres: getPostgresConfig(),
 };
