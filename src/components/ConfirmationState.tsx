@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import type { MouseEvent } from "react";
 import { CheckCheck, MessageCircleMore } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { trackMetaLeadAndNavigate } from "@/lib/meta-pixel";
 
 interface ConfirmationStateProps {
   whatsappUrl: string;
@@ -14,11 +16,22 @@ const ConfirmationState = ({ whatsappUrl, specialistUrl }: ConfirmationStateProp
   const [countdown, setCountdown] = useState(REDIRECT_DELAY);
   const hasRedirected = useRef(false);
 
+  const handleLeadRedirect = (url: string, event?: MouseEvent<HTMLAnchorElement>) => {
+    event?.preventDefault();
+
+    if (hasRedirected.current) {
+      return;
+    }
+
+    hasRedirected.current = true;
+    trackMetaLeadAndNavigate(url);
+  };
+
   useEffect(() => {
     if (countdown === 0) {
       if (!hasRedirected.current) {
         hasRedirected.current = true;
-        window.location.assign(whatsappUrl);
+        trackMetaLeadAndNavigate(whatsappUrl);
       }
 
       return;
@@ -83,9 +96,7 @@ const ConfirmationState = ({ whatsappUrl, specialistUrl }: ConfirmationStateProp
       >
         <a
           href={whatsappUrl}
-          onClick={() => {
-            hasRedirected.current = true;
-          }}
+          onClick={(event) => handleLeadRedirect(whatsappUrl, event)}
         >
           <MessageCircleMore className="h-4 w-4" />
           Continuar para o WhatsApp
@@ -98,6 +109,7 @@ const ConfirmationState = ({ whatsappUrl, specialistUrl }: ConfirmationStateProp
 
       <a
         href={specialistUrl}
+        onClick={(event) => handleLeadRedirect(specialistUrl, event)}
         className="mt-3 text-sm font-semibold text-primary/76 underline decoration-primary/20 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary/40"
       >
         Falar com o especialista
